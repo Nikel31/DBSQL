@@ -14,7 +14,7 @@ CREATE TABLE `raw_receipts` (
 );
 
 -- 1) load data
-LOAD DATA INFILE 'C:/Users/s317ws14/Desktop'
+LOAD DATA INFILE 'C:/Users/s317ws14/Desktop/csv-sql4.csv'
 INTO TABLE `raw_receipts`
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ';'
@@ -57,10 +57,11 @@ DELETE r1
 FROM `raw_receipts` r1
 INNER JOIN `raw_receipts` r2
 WHERE r1.`id` > r2.`id`
-  AND r1.`product_name` = r2.`product_name`
-  AND r1.`category` = r2.`category`
-  AND r1.`price` = r2.`price`
-  AND r1.`quantity` = r2.`quantity`;
+  AND LOWER(TRIM(r1.`product_name`)) <=> LOWER(TRIM(r2.`product_name`))
+  AND LOWER(TRIM(r1.`category`)) <=> LOWER(TRIM(r2.`category`))
+  AND r1.`price` <=> r2.`price`
+  AND r1.`quantity` <=> r2.`quantity`;
+
 
 -- 3)Преобразование типов данных (CONVERT, REPLACE, STR_TO_DATE)
 DROP TABLE IF EXISTS `clean_receipts`;
@@ -144,11 +145,11 @@ SELECT
     c.`price`,
     c.`quantity`,
     CASE
-        WHEN c.`price` > s.avg_price + 2 * s.std_price THEN 'Выброс по цене (высокая)'
-        WHEN c.`quantity` > s.avg_qty + 2 * s.std_qty THEN 'Выброс по количеству'
+        WHEN c.`price` > s.avg_price + 3 * s.std_price THEN 'Выброс по цене'
+        WHEN c.`quantity` > s.avg_qty + 3 * s.std_qty THEN 'Выброс по количеству'
         ELSE 'Норма'
     END AS anomaly_status
 FROM `clean_receipts` c
 CROSS JOIN stats s
-WHERE c.`price` > s.avg_price + 2 * s.std_price
-   OR c.`quantity` > s.avg_qty + 2 * s.std_qty;
+WHERE c.`price` > s.avg_price + 3 * s.std_price
+   OR c.`quantity` > s.avg_qty + 3 * s.std_qty;
