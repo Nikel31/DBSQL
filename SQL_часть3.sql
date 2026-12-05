@@ -58,7 +58,7 @@ DELIMITER ;
 
 -- число оплаченных заказов и заказов в обработке
 
-DROP FUNCTION IF EXISTS `funcn_sales_by_status`;
+DROP FUNCTION IF EXISTS `func_sales_by_status`;
 DELIMITER $$
 CREATE FUNCTION `func_sales_by_status`(st VARCHAR(30)) RETURNS INT
 DETERMINISTIC READS SQL DATA
@@ -131,7 +131,7 @@ BEGIN
         SELECT product_id, article, product_name, retail_price FROM `products`;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
 
-    TRUNCATE TABLE `products_bkp`;
+    DELETE FROM `products_bkp`;
     OPEN cur;
     loop1: LOOP
         FETCH cur INTO id, art, name, price;
@@ -165,7 +165,7 @@ BEGIN
         SELECT product_id, curr_stock, min_stock FROM `warehouse`;
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
 
-    TRUNCATE TABLE `warehouse_bkp`;
+    DELETE FROM `warehouse_bkp`;
     OPEN cur;
     loop1: LOOP
         FETCH cur INTO pid, curr, min;
